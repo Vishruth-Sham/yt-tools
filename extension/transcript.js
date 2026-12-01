@@ -107,7 +107,87 @@ async function load() {
   $("doc").hidden = false;
   $("actions").hidden = false;
 
-  if (!summary && (await summarizerAvailability(video.language)) !== "unavailable") $("summarize").hidden = false;
+  // A first-time model download needs a click, so only then show the buttons.
+  const needsClick = (a) => a === "downloadable" || a === "downloading";
+  if (!summary && needsClick(await summarizerAvailability(video.language))) $("summarize").hidden = false;
+  autoGenerate();
+}
+
+let busy = false;
+
+async function runSummary() {
+  const status = $("summary-status");
+  $("summarize").hidden = true;
+  status.hidden = false;
+  status.textContent = "Summarizing…";
+  renderSummary();
+  try {
+    summary = await summarize(plainText(video.segments), video.language, (t) => (status.textContent = t));
+    await chrome.storage.session.set({ [summaryKey(id)]: summary });
+    status.hidden = true;
+  } catch (e) {
+    status.textContent = `Couldn't summarize: ${e.message || e}`;
+    $("summarize").hidden = false;
+  }
+  renderSummary();
+}
+
+async function runCards() {
+  const status = $("cards-status");
+  const tab = $("cards-tab");
+  status.hidden = false;
+  status.textContent = "Making cards…";
+  cards = [];
+  renderCards();
+  try {
+    cards = await makeCards(
+      video,
+      (card, i, total) => {
+        $("cards").append(cardNode(card));
+        tab.textContent = `Cards · ${i + 1}/${total}`;
+      },
+      (t) => (status.textContent = t),
+    );
+    await chrome.storage.session.set({ [cardsKey(id)]: cards });
+    status.hidden = true;
+  } catch (e) {
+    status.textContent = `Couldn't make cards: ${e.message || e}`;
+    cards = [];
+    $("cards").replaceChildren();
+    $("cards-empty").hidden = false;
+  }
+  tab.textContent = "Cards";
+}
+
+/** Generate whatever is missing, summary first, as soon as the model is ready on this device. */
+async function autoGenerate() {
+  if (busy) return;
+  busy = true;
+  try {
+    const [sumState, cardState] = await Promise.all([summarizerAvailability(video.language), cardsAvailability()]);
+    const doSummary = !summary && sumState === "available";
+    const doCards = !cards.length && cardState === "available";
+    if (doCards && doSummary) {
+      $("cards-status").hidden = false;
+      $("cards-status").textContent = "Cards start right after the summary…";
+      renderCards();
+    }
+    if (doSummary) await runSummary();
+    if (doCards) await runCards();
+  } finally {
+    busy = false;
+  }
+}
+
+async function runManually(task) {
+  if (busy) return;
+  busy = true;
+  try {
+    await task();
+  } finally {
+    busy = false;
+  }
+  autoGenerate(); // the model is downloaded now, so do the rest
 }
 
 $("timestamps").addEventListener("change", (e) => {
@@ -120,50 +200,12 @@ $("copy").addEventListener("click", async () => {
   flash($("copy"), "Copied");
 });
 
-$("summarize").addEventListener("click", async () => {
-  const button = $("summarize");
-  const status = $("summary-status");
-  button.disabled = true;
-  status.hidden = false;
-  status.textContent = "Starting…";
-  renderSummary();
-  try {
-    summary = await summarize(plainText(video.segments), video.language, (t) => (status.textContent = t));
-    await chrome.storage.session.set({ [summaryKey(id)]: summary });
-    status.hidden = true;
-    button.hidden = true;
-  } catch (e) {
-    status.textContent = `Couldn't summarize: ${e.message || e}`;
-    button.disabled = false;
-  }
-  renderSummary();
-});
+$("summarize").addEventListener("click", () => runManually(runSummary));
+$("make-cards").addEventListener("click", () => runManually(runCards));
 
 $("views").addEventListener("click", (e) => {
   const view = e.target.dataset && e.target.dataset.view;
   if (view) showView(view);
-});
-
-$("make-cards").addEventListener("click", async () => {
-  const status = $("cards-status");
-  status.hidden = false;
-  status.textContent = "Starting…";
-  cards = [];
-  renderCards();
-  try {
-    cards = await makeCards(
-      video,
-      (card) => $("cards").append(cardNode(card)),
-      (t) => (status.textContent = t),
-    );
-    await chrome.storage.session.set({ [cardsKey(id)]: cards });
-    status.hidden = true;
-  } catch (e) {
-    status.textContent = `Couldn't make cards: ${e.message || e}`;
-    cards = [];
-    $("cards").replaceChildren();
-    $("cards-empty").hidden = false;
-  }
 });
 
 load();

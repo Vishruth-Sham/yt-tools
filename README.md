@@ -16,8 +16,8 @@
 Open any video, click the icon, and read the transcript in its own tab.
 
 - **Read** in a clean page where every timestamp jumps back to that moment in the video
-- **Cards** break the video into topics with key points
-- **Summarize** in a few bullets
+- **Cards** break the video into topics with key points, generated as soon as the page opens
+- **Summary** in a few bullets, also automatic
 - **Copy** as markdown, ready to paste into notes or an LLM
 
 Summaries and cards run on your device with Chrome's built-in model (Gemini Nano). No API key, no server, and
