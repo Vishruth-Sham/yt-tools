@@ -20,21 +20,28 @@ NAME = "com.ytools.host"
 TIMEOUT = 300
 
 
-def _cmd(provider: str, out_file: str):
-    """argv for each CLI, reading the prompt from stdin, with tools and project context off."""
+def _gemini_bin():
+    """Gemini CLI, or Google Antigravity's CLI (agy) when that's what is installed."""
+    return "gemini" if shutil.which("gemini") else "agy" if shutil.which("agy") else None
+
+
+def _cmd(provider: str, out_file: str, prompt: str):
+    """argv for each CLI, with tools and project context off. Returns (argv, stdin)."""
     if provider == "claude":
         return ["claude", "-p", "--output-format", "text", "--tools", "", "--strict-mcp-config",
-                "--disable-slash-commands", "--no-session-persistence", "--setting-sources", "user"]
+                "--disable-slash-commands", "--no-session-persistence", "--setting-sources", "user"], prompt
     if provider == "codex":
         return ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
-                "--color", "never", "-o", out_file, "-"]
+                "--color", "never", "-o", out_file, "-"], prompt
     if provider == "gemini":
-        return ["gemini", "-p", "Follow the instructions above."]
+        if _gemini_bin() == "agy":  # agy takes the prompt only as an argument
+            return ["agy", "--mode", "plan", "--disable-slash-commands", f"-p={prompt}"], None
+        return ["gemini", "-p", "Follow the instructions above."], prompt
     raise ValueError(f"unknown provider: {provider}")
 
 
 def providers() -> dict:
-    return {p: shutil.which(p) is not None for p in ("claude", "codex", "gemini")}
+    return {"claude": bool(shutil.which("claude")), "codex": bool(shutil.which("codex")), "gemini": bool(_gemini_bin())}
 
 
 def build_prompt(title: str, duration: int, transcript: str) -> str:
@@ -83,14 +90,15 @@ def parse_reply(text: str) -> dict:
 
 
 def generate(provider: str, title: str, duration: int, transcript: str) -> dict:
-    if not shutil.which(provider):
+    if not providers().get(provider):
         raise RuntimeError(f"{provider} isn't installed or isn't on your PATH")
     prompt = build_prompt(title, duration, transcript)
     # Run in an empty folder so no project files or instructions get picked up.
     with tempfile.TemporaryDirectory(prefix="yt-tools-") as tmp:
         out_file = os.path.join(tmp, "reply.txt")
-        r = subprocess.run(_cmd(provider, out_file), input=prompt, capture_output=True, text=True,
-                           cwd=tmp, timeout=TIMEOUT)
+        argv, stdin = _cmd(provider, out_file, prompt)
+        r = subprocess.run(argv, input=stdin, stdin=None if stdin is not None else subprocess.DEVNULL,
+                           capture_output=True, text=True, cwd=tmp, timeout=TIMEOUT)
         reply = r.stdout
         if provider == "codex" and os.path.exists(out_file):
             with open(out_file, encoding="utf-8") as f:

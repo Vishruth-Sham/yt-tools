@@ -25,7 +25,7 @@ Choose who writes the summary and cards from the **AI** menu:
 | | Runs | Needs |
 |---|---|---|
 | **Chrome on-device** | on your computer (Gemini Nano) | Chrome 138+ on supported hardware |
-| **Claude / Codex / Gemini** | through your local CLI, sent to that provider | the CLI installed and logged in, plus `yt-tools install-host` |
+| **Claude / Codex / Gemini** | through your local CLI, sent to that provider | the CLI installed and logged in, plus `yt-tools install-host`. Gemini uses `gemini`, or Antigravity's `agy` if that's what you have |
 
 Nothing is saved to disk: transcripts, summaries and cards live in the browser session.
 
