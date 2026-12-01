@@ -1,0 +1,21 @@
+.settings { max-width: 560px; padding-top: 40px; }
+.settings .brand { margin: 0 0 24px; font-size: 15px; }
+.settings h2 { margin-top: 28px; }
+.models { display: grid; gap: 8px; margin: 12px 0; }
+.model {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+.model:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.model:has(input:disabled) { opacity: 0.5; cursor: default; }
+.model input { accent-color: var(--accent); margin: 0; }
+.model-name { font-weight: 600; }
+.model-desc { font-size: 13px; color: var(--muted); }
+.saved { font-size: 13px; color: var(--muted); min-height: 1.5em; }
+code { font: 13px ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface); padding: 1px 5px; border-radius: 5px; }

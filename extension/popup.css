@@ -71,3 +71,6 @@ button:disabled { opacity: 0.5; cursor: default; }
 #open { margin-bottom: 8px; }
 
 [hidden] { display: none !important; }
+.head { display: flex; align-items: flex-start; gap: 8px; }
+.head .title { flex: 1; }
+button.icon { flex: none; width: 28px; height: 28px; padding: 0; border: 0; font-size: 16px; color: var(--muted); }

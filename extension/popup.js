@@ -94,6 +94,8 @@ $("copy").addEventListener("click", async () => {
   flash($("copy"), "Copied");
 });
 
+$("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+
 $("open").addEventListener("click", async () => {
   await chrome.storage.session.set({ [videoKey(video.id)]: video });
   await chrome.tabs.create({ url: chrome.runtime.getURL(`transcript.html?id=${video.id}`) });

@@ -129,7 +129,8 @@ async function load() {
   let sumState, cardState;
   [clis, sumState, cardState] = await Promise.all([installedClis(), summarizerAvailability(video.language), cardsAvailability()]);
   nano = { summary: sumState, cards: cardState };
-  model = prefs.model && usable(prefs.model) ? prefs.model : usable("chrome") ? "chrome" : MODELS.find((m) => usable(m.id))?.id || "chrome";
+  // Chrome on-device unless the user picked something else (in settings or here).
+  model = prefs.model && usable(prefs.model) ? prefs.model : "chrome";
 
   // Only reuse a cached summary and cards if the chosen model made them.
   if ((stored[madeByKey(id)] || "chrome") === model) {

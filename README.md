@@ -20,7 +20,7 @@ Open any video, click the icon, and read the transcript in its own tab.
 - **Summary** in a few bullets, also automatic
 - **Copy** as markdown, ready to paste into notes or an LLM
 
-Choose who writes the summary and cards from the **AI** menu:
+Choose who writes the summary and cards in **Settings** (gear in the popup, or right-click the icon → Options), or switch from the **AI** menu in the transcript tab. Chrome on-device is the default:
 
 | | Runs | Needs |
 |---|---|---|

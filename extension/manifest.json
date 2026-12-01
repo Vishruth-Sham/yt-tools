@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "yt-tools",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Read or copy a YouTube video's transcript, with on-device summaries and topic cards.",
   "minimum_chrome_version": "138",
   "icons": {
@@ -26,5 +26,9 @@
   "host_permissions": [
     "https://www.youtube.com/*"
   ],
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp8UV6yzSAESJi5FJUpqaluvAwmpG77CNDBEHh02mAbTPCRAHN4wOM/beDDRlwd3eEia8NgMXw9LzGnbJGcVZKsHyloHrJE7xVQUPK49EX4tYymtLEDz7u3bYUBqFodCJqhqC/L410OovN9jrHk2o83+iOinkXKAPUeIjrKt+WPJqIXuiNjEOx1SmOwFWVyqCJkmhJTFhlrkopA+ZpK5HD7n2ENV+lu8LQgTQGI/MzdxgjdM/0bXCi44GXnQxDN9R0SIiFtLR2AiT8UGsNSaQur28etnbVYJdivD2uHdT/JLMHcgCm3EFRy1VtuhkYLtI/ZzIHcjAjqwGXy+9/n2aBQIDAQAB"
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp8UV6yzSAESJi5FJUpqaluvAwmpG77CNDBEHh02mAbTPCRAHN4wOM/beDDRlwd3eEia8NgMXw9LzGnbJGcVZKsHyloHrJE7xVQUPK49EX4tYymtLEDz7u3bYUBqFodCJqhqC/L410OovN9jrHk2o83+iOinkXKAPUeIjrKt+WPJqIXuiNjEOx1SmOwFWVyqCJkmhJTFhlrkopA+ZpK5HD7n2ENV+lu8LQgTQGI/MzdxgjdM/0bXCi44GXnQxDN9R0SIiFtLR2AiT8UGsNSaQur28etnbVYJdivD2uHdT/JLMHcgCm3EFRy1VtuhkYLtI/ZzIHcjAjqwGXy+9/n2aBQIDAQAB",
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }

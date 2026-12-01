@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yt-tools settings</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="transcript.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="settings">
+    <p class="brand"><img src="icons/icon-32.png" alt="" width="24" height="24">yt-tools</p>
+    <h1>Settings</h1>
+
+    <h2>AI for summary and cards</h2>
+    <p class="hint">Used when you open a transcript. You can still switch from the transcript tab.</p>
+    <div id="models" class="models" role="radiogroup" aria-label="AI for summary and cards"></div>
+    <p id="helper-note" class="hint" hidden>
+      To use Claude, Codex or Gemini, run <code>yt-tools install-host</code> in the yt-tools project, then reload this page.
+    </p>
+    <p id="saved" class="saved" aria-live="polite"></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
