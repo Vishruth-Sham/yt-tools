@@ -63,7 +63,6 @@ function showView(view) {
   $("transcript").hidden = view !== "transcript";
   $("cards-view").hidden = view !== "cards";
   $("timestamps").parentElement.hidden = view !== "transcript";
-  chrome.storage.local.set({ view });
 }
 
 async function load() {
@@ -92,7 +91,7 @@ async function load() {
     $("chapters-section").hidden = false;
   }
 
-  const prefs = await chrome.storage.local.get(["timestamps", "view"]);
+  const prefs = await chrome.storage.local.get("timestamps");
   if (prefs.timestamps === false) $("timestamps").checked = false;
 
   renderSummary();
@@ -102,7 +101,7 @@ async function load() {
   $("cards-tab").hidden = !canMakeCards && !cards.length;
   $("views").hidden = $("cards-tab").hidden;
   $("transcript-heading").hidden = !$("cards-tab").hidden;
-  showView(prefs.view === "cards" && !$("cards-tab").hidden ? "cards" : "transcript");
+  showView("transcript");
   $("status").hidden = true;
   $("doc").hidden = false;
   $("actions").hidden = false;
