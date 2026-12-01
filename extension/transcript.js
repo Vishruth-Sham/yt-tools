@@ -2,6 +2,7 @@ import { buildMarkdown, chunks, fmtTime, plainText, summaryPoints, videoUrl } fr
 import { flash, summaryKey, videoKey } from "./actions.js";
 import { summarize, summarizerAvailability } from "./summarize.js";
 import { cardsAvailability, makeCards } from "./cards.js";
+import { MODELS, generateWithCli, installedClis, modelLabel } from "./ai.js";
 
 const $ = (id) => document.getElementById(id);
 const id = new URLSearchParams(location.search).get("id");
@@ -10,6 +11,11 @@ let video = null;
 let summary = "";
 let cards = [];
 const cardsKey = (id) => `cards:${id}`;
+const madeByKey = (id) => `madeby:${id}`; // which model made the cached summary and cards
+
+let model = "chrome";
+let clis = null; // {claude, codex, gemini} when the native helper is installed
+let nano = { summary: "unavailable", cards: "unavailable" };
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -65,15 +71,41 @@ function showView(view) {
   $("timestamps").parentElement.hidden = view !== "transcript";
 }
 
+const usable = (m) => (m === "chrome" ? nano.summary !== "unavailable" || nano.cards !== "unavailable" : !!(clis && clis[m]));
+
+function renderModelPicker() {
+  const select = $("model");
+  select.replaceChildren(
+    ...MODELS.map((m) => {
+      let label = m.label;
+      if (m.id !== "chrome" && !usable(m.id)) label += clis ? " (not installed)" : " (run yt-tools install-host)";
+      if (m.id === "chrome" && !usable(m.id)) label += " (not supported here)";
+      return el("option", { value: m.id, textContent: label, disabled: !usable(m.id), selected: m.id === model });
+    }),
+  );
+  select.parentElement.hidden = !MODELS.some((m) => usable(m.id));
+}
+
+function renderAiChrome() {
+  $("cards-tab").hidden = !usable(model) && !cards.length;
+  $("views").hidden = $("cards-tab").hidden;
+  $("transcript-heading").hidden = !$("cards-tab").hidden;
+  $("cards-empty-hint").textContent =
+    model === "chrome"
+      ? "Each card covers a few minutes with a heading and key points. Runs on your device with Chrome's built-in model."
+      : `Each card covers a topic with a heading and key points, written by ${modelLabel(model)} through its CLI. The transcript is sent to ${modelLabel(model)}.`;
+  // On-device: a first-time model download needs a click, so only then show the button.
+  const needsClick = (a) => a === "downloadable" || a === "downloading";
+  $("summarize").hidden = !(model === "chrome" && !summary && needsClick(nano.summary));
+}
+
 async function load() {
-  const stored = id && (await chrome.storage.session.get([videoKey(id), summaryKey(id)]));
+  const stored = id && (await chrome.storage.session.get([videoKey(id), summaryKey(id), cardsKey(id), madeByKey(id)]));
   video = stored && stored[videoKey(id)];
   if (!video) {
     $("status").textContent = "This transcript has expired. Open the video and click yt-tools again.";
     return;
   }
-  summary = stored[summaryKey(id)] || "";
-  cards = (await chrome.storage.session.get(cardsKey(id)))[cardsKey(id)] || [];
 
   document.title = `${video.title || id} · Transcript`;
   $("title").textContent = video.title || id;
@@ -91,28 +123,42 @@ async function load() {
     $("chapters-section").hidden = false;
   }
 
-  const prefs = await chrome.storage.local.get("timestamps");
+  const prefs = await chrome.storage.local.get(["timestamps", "model"]);
   if (prefs.timestamps === false) $("timestamps").checked = false;
+
+  let sumState, cardState;
+  [clis, sumState, cardState] = await Promise.all([installedClis(), summarizerAvailability(video.language), cardsAvailability()]);
+  nano = { summary: sumState, cards: cardState };
+  model = prefs.model && usable(prefs.model) ? prefs.model : usable("chrome") ? "chrome" : MODELS.find((m) => usable(m.id))?.id || "chrome";
+
+  // Only reuse a cached summary and cards if the chosen model made them.
+  if ((stored[madeByKey(id)] || "chrome") === model) {
+    summary = stored[summaryKey(id)] || "";
+    cards = stored[cardsKey(id)] || [];
+  }
 
   renderSummary();
   renderTranscript();
   renderCards();
-  const canMakeCards = (await cardsAvailability()) !== "unavailable";
-  $("cards-tab").hidden = !canMakeCards && !cards.length;
-  $("views").hidden = $("cards-tab").hidden;
-  $("transcript-heading").hidden = !$("cards-tab").hidden;
+  renderModelPicker();
+  renderAiChrome();
   showView("transcript");
   $("status").hidden = true;
   $("doc").hidden = false;
   $("actions").hidden = false;
-
-  // A first-time model download needs a click, so only then show the buttons.
-  const needsClick = (a) => a === "downloadable" || a === "downloading";
-  if (!summary && needsClick(await summarizerAvailability(video.language))) $("summarize").hidden = false;
   autoGenerate();
 }
 
 let busy = false;
+
+function setBusy(value) {
+  busy = value;
+  $("model").disabled = value;
+}
+
+async function saveResults() {
+  await chrome.storage.session.set({ [summaryKey(id)]: summary, [cardsKey(id)]: cards, [madeByKey(id)]: model });
+}
 
 async function runSummary() {
   const status = $("summary-status");
@@ -122,7 +168,7 @@ async function runSummary() {
   renderSummary();
   try {
     summary = await summarize(plainText(video.segments), video.language, (t) => (status.textContent = t));
-    await chrome.storage.session.set({ [summaryKey(id)]: summary });
+    await saveResults();
     status.hidden = true;
   } catch (e) {
     status.textContent = `Couldn't summarize: ${e.message || e}`;
@@ -147,7 +193,7 @@ async function runCards() {
       },
       (t) => (status.textContent = t),
     );
-    await chrome.storage.session.set({ [cardsKey(id)]: cards });
+    await saveResults();
     status.hidden = true;
   } catch (e) {
     status.textContent = `Couldn't make cards: ${e.message || e}`;
@@ -158,14 +204,43 @@ async function runCards() {
   tab.textContent = "Cards";
 }
 
-/** Generate whatever is missing, summary first, as soon as the model is ready on this device. */
+/** A local CLI writes the summary and the cards in one call. */
+async function runCli() {
+  const name = modelLabel(model);
+  const statuses = [$("summary-status"), $("cards-status")];
+  for (const s of statuses) {
+    s.hidden = false;
+    s.textContent = `${name} is reading the transcript…`;
+  }
+  summary = "";
+  cards = [];
+  renderSummary();
+  renderCards();
+  $("cards-tab").textContent = "Cards · …";
+  try {
+    ({ summary, cards } = await generateWithCli(model, video));
+    await saveResults();
+    for (const s of statuses) s.hidden = true;
+  } catch (e) {
+    for (const s of statuses) s.textContent = `${name} couldn't do it: ${e.message || e}`;
+  }
+  $("cards-tab").textContent = "Cards";
+  renderSummary();
+  renderCards();
+  if (!cards.length) $("cards-empty").hidden = false; // offers "Make cards" to try again
+}
+
+/** Generate whatever is missing as soon as the chosen model is ready. */
 async function autoGenerate() {
   if (busy) return;
-  busy = true;
+  setBusy(true);
   try {
-    const [sumState, cardState] = await Promise.all([summarizerAvailability(video.language), cardsAvailability()]);
-    const doSummary = !summary && sumState === "available";
-    const doCards = !cards.length && cardState === "available";
+    if (model !== "chrome") {
+      if ((!summary || !cards.length) && usable(model)) await runCli();
+      return;
+    }
+    const doSummary = !summary && nano.summary === "available";
+    const doCards = !cards.length && nano.cards === "available";
     if (doCards && doSummary) {
       $("cards-status").hidden = false;
       $("cards-status").textContent = "Cards start right after the summary…";
@@ -174,19 +249,23 @@ async function autoGenerate() {
     if (doSummary) await runSummary();
     if (doCards) await runCards();
   } finally {
-    busy = false;
+    setBusy(false);
   }
 }
 
 async function runManually(task) {
   if (busy) return;
-  busy = true;
+  setBusy(true);
   try {
     await task();
   } finally {
-    busy = false;
+    setBusy(false);
   }
-  autoGenerate(); // the model is downloaded now, so do the rest
+  if (model === "chrome") {
+    // The on-device model is downloaded now, so do the rest.
+    [nano.summary, nano.cards] = await Promise.all([summarizerAvailability(video.language), cardsAvailability()]);
+    autoGenerate();
+  }
 }
 
 $("timestamps").addEventListener("change", (e) => {
@@ -199,8 +278,21 @@ $("copy").addEventListener("click", async () => {
   flash($("copy"), "Copied");
 });
 
-$("summarize").addEventListener("click", () => runManually(runSummary));
-$("make-cards").addEventListener("click", () => runManually(runCards));
+$("summarize").addEventListener("click", () => runManually(model === "chrome" ? runSummary : runCli));
+$("make-cards").addEventListener("click", () => runManually(model === "chrome" ? runCards : runCli));
+
+$("model").addEventListener("change", async (e) => {
+  model = e.target.value;
+  chrome.storage.local.set({ model });
+  summary = "";
+  cards = [];
+  for (const s of [$("summary-status"), $("cards-status")]) s.hidden = true;
+  await chrome.storage.session.remove([summaryKey(id), cardsKey(id), madeByKey(id)]);
+  renderSummary();
+  renderCards();
+  renderAiChrome();
+  autoGenerate();
+});
 
 $("views").addEventListener("click", (e) => {
   const view = e.target.dataset && e.target.dataset.view;

@@ -35,7 +35,20 @@ def main(argv=None) -> int:
     s.add_argument("--chunk", type=int, default=30)
     s.add_argument("--describe", action="store_true")
 
+    sub.add_parser("install-host", help="let the Chrome extension use Claude Code, Codex or Gemini CLI")
+
     a = p.parse_args(argv)
+    if a.cmd == "install-host":
+        from .native_host import install, providers
+        paths = install()
+        if not paths:
+            print("error: no Chrome or Chromium profile folder found", file=sys.stderr)
+            return 1
+        for path in paths:
+            print(f"registered {path}")
+        found = [name for name, ok in providers().items() if ok]
+        print(f"CLIs found: {', '.join(found) or 'none'}. Reload the extension in chrome://extensions.")
+        return 0
     langs = tuple(x.strip() for x in a.lang.split(",") if x.strip())
     try:
         if a.cmd == "transcript":

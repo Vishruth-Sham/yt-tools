@@ -35,3 +35,13 @@ def test_chapters():
     desc = "intro\n0:00 Start\n1:30 - Middle\n1:02:00 End"
     assert [c["start"] for c in _chapters_from_description(desc)] == [0, 90, 3720]
     assert _chapters_from_description("1:00 no zero") == []
+
+
+def test_native_host_parses_cli_reply():
+    from yt_tools.native_host import parse_reply
+
+    r = parse_reply('Here you go:\n```json\n{"summary": ["A", "B"], "cards": ['
+                    '{"start": "3:00", "title": "Two", "points": ["x"]},'
+                    '{"start": 0, "title": "One", "points": ["y"]}]}\n```')
+    assert r["summary"] == "* A\n* B"
+    assert [(c["start"], c["title"]) for c in r["cards"]] == [(0, "One"), (180, "Two")]

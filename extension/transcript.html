@@ -12,6 +12,7 @@
     <div class="bar-inner">
       <span class="brand"><img src="icons/icon-32.png" alt="" width="20" height="20">yt-tools</span>
       <div class="actions" id="actions" hidden>
+        <label class="picker" hidden>AI <select id="model" aria-label="Model for summary and cards"></select></label>
         <label class="toggle"><input id="timestamps" type="checkbox" checked> Timestamps</label>
         <button id="summarize" hidden>Summarize</button>
         <button id="copy" class="primary">Copy</button>
@@ -50,7 +51,7 @@
         <div id="cards-view" hidden>
           <div id="cards-empty" class="empty">
             <p class="empty-title">Break this video into topic cards</p>
-            <p class="hint">Each card covers a few minutes with a heading and key points. Runs on your device with Chrome's built-in model.</p>
+            <p class="hint" id="cards-empty-hint"></p>
             <button id="make-cards" class="primary">Make cards</button>
           </div>
           <p id="cards-status" class="hint" hidden></p>

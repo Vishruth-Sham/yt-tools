@@ -20,11 +20,17 @@ Open any video, click the icon, and read the transcript in its own tab.
 - **Summary** in a few bullets, also automatic
 - **Copy** as markdown, ready to paste into notes or an LLM
 
-Summaries and cards run on your device with Chrome's built-in model (Gemini Nano). No API key, no server, and
-nothing is saved to disk: everything lives in the browser session.
+Choose who writes the summary and cards from the **AI** menu:
+
+| | Runs | Needs |
+|---|---|---|
+| **Chrome on-device** | on your computer (Gemini Nano) | Chrome 138+ on supported hardware |
+| **Claude / Codex / Gemini** | through your local CLI, sent to that provider | the CLI installed and logged in, plus `yt-tools install-host` |
+
+Nothing is saved to disk: transcripts, summaries and cards live in the browser session.
 
 **Install:** `chrome://extensions` → Developer mode → **Load unpacked** → pick `extension/`.
-Needs Chrome 138+; the AI features appear only on hardware that supports them.
+To use Claude Code, Codex or Gemini CLI, also run `yt-tools install-host` once (after the CLI setup below).
 
 ## CLI
 
