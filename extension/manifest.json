@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "yt-tools",
+  "version": "0.2.0",
+  "description": "Read or copy a YouTube video's transcript, with on-device summaries and topic cards.",
+  "minimum_chrome_version": "138",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "yt-tools",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://www.youtube.com/*"]
+}

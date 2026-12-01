@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>yt-tools</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <p id="status" class="status">Reading captions…</p>
+
+  <main id="video" hidden>
+    <p id="title" class="title"></p>
+    <p id="meta" class="meta"></p>
+
+    <div id="summary" class="summary" hidden></div>
+    <p id="summary-status" class="hint" hidden></p>
+
+    <label class="toggle">
+      <span>Timestamps</span>
+      <input id="timestamps" type="checkbox" checked>
+    </label>
+
+    <button id="open" class="primary wide">Open transcript</button>
+    <button id="copy" class="wide">Copy</button>
+    <button id="summarize" class="wide" hidden>Summarize</button>
+    <p id="summarize-hint" class="hint center" hidden>Runs on your device with Chrome's built-in model</p>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

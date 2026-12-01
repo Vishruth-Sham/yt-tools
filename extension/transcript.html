@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcript · yt-tools</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="transcript.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <span class="brand"><img src="icons/icon-32.png" alt="" width="20" height="20">yt-tools</span>
+      <div class="actions" id="actions" hidden>
+        <label class="toggle"><input id="timestamps" type="checkbox" checked> Timestamps</label>
+        <button id="summarize" hidden>Summarize</button>
+        <button id="copy" class="primary">Copy</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status">Loading…</p>
+    <article id="doc" hidden>
+      <h1><a id="title" target="_blank" rel="noopener"></a></h1>
+      <p id="meta" class="meta"></p>
+
+      <section id="summary-section" hidden>
+        <h2>Summary</h2>
+        <p id="summary-status" class="hint" hidden></p>
+        <ul id="summary" class="summary"></ul>
+      </section>
+
+      <section id="chapters-section" hidden>
+        <h2>Chapters</h2>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2 id="transcript-heading">Transcript</h2>
+          <div class="seg" id="views" hidden>
+            <button data-view="transcript" class="on">Transcript</button>
+            <button data-view="cards" id="cards-tab" hidden>Cards</button>
+          </div>
+        </div>
+
+        <div id="transcript"></div>
+
+        <div id="cards-view" hidden>
+          <div id="cards-empty" class="empty">
+            <p class="empty-title">Break this video into topic cards</p>
+            <p class="hint">Each card covers a few minutes with a heading and key points. Runs on your device with Chrome's built-in model.</p>
+            <button id="make-cards" class="primary">Make cards</button>
+          </div>
+          <p id="cards-status" class="hint" hidden></p>
+          <div id="cards" class="cards"></div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script type="module" src="transcript.js"></script>
+</body>
+</html>

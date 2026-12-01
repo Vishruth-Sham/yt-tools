@@ -1,0 +1,73 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f6f5f1;
+  --text: #1f1e1b;
+  --muted: #6b6a64;
+  --border: rgba(0, 0, 0, 0.14);
+  --primary-bg: #1f1e1b;
+  --primary-text: #ffffff;
+  --warn-bg: #faeeda;
+  --warn-text: #854f0b;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --surface: #30302e;
+    --text: #f1efe8;
+    --muted: #a8a69e;
+    --border: rgba(255, 255, 255, 0.16);
+    --primary-bg: #f1efe8;
+    --primary-text: #1f1e1b;
+    --warn-bg: #412402;
+    --warn-text: #fac775;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  width: 320px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+p { margin: 0; }
+.title { font-weight: 600; font-size: 14px; }
+.meta { color: var(--muted); margin: 2px 0 12px; }
+.status { color: var(--muted); }
+.status.warn { background: var(--warn-bg); color: var(--warn-text); padding: 10px 12px; border-radius: 8px; }
+.summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.summary ul { margin: 0; padding-left: 16px; }
+.summary li + li { margin-top: 4px; }
+.toggle { display: flex; justify-content: space-between; align-items: center; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
+.toggle input { accent-color: #378add; width: 16px; height: 16px; margin: 0; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+button {
+  flex: 1;
+  font: inherit;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover { background: var(--surface); }
+button.primary { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; }
+button.primary:hover { opacity: 0.9; }
+button:disabled { opacity: 0.5; cursor: default; }
+.wide { width: 100%; }
+.hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
+.center { text-align: center; }
+#open { margin-bottom: 8px; }
+
+[hidden] { display: none !important; }
